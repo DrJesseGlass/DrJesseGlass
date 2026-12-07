@@ -1,4 +1,4 @@
-<a href="https://jesse.glass"><img src="assets/header.svg" width="100%" alt="Jesse Glass. Opaque systems made transparent. AI systems engineer (PhD), founder of Glass Digital LLC."></a>
+<a href="https://jesse.glass"><img src="assets/header.svg" width="100%" alt="Jesse Glass. Opaque System Design, edited to read Transparent System Design. AI systems engineer (PhD), founder of Glass Digital LLC."></a>
 
 <p align="center">
   <a href="https://jesse.glass"><img src="assets/button-website.svg" alt="Website: jesse.glass"></a>

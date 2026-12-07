@@ -32,11 +32,12 @@ REPORT = "https://drjesseglass.github.io/contribution-impact-ranking/"
 SANS = '-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif'
 MONO = 'ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace'
 
-# GitHub's Primer colors: (light, dark).
+# GitHub's Primer colors, (light, dark), except the accent: an earth-tone
+# olive in place of GitHub blue, 5.4:1 or better on every background here.
 TEXT = {
     "fg": ("#1f2328", "#f0f6fc"),
     "mu": ("#59636e", "#9198a1"),
-    "ac": ("#0969da", "#4493f8"),
+    "ac": ("#626b2a", "#b4b874"),
     "ok": ("#1a7f37", "#3fb950"),
     "wa": ("#9a6700", "#d29922"),
     "bad": ("#cf222e", "#f85149"),
@@ -46,8 +47,27 @@ LINE = ("#d1d9e0", "#3d444d")
 CARD = ("#f6f8fa", "#151b23")
 CANVAS = ("#ffffff", "#0d1117")
 
-TAGLINE = "Opaque systems made transparent."
 SUBLINE = "AI systems engineer (PhD) · founder of Glass Digital LLC"
+
+# The tagline edits itself: "Opaque System Design", then "Opaque" is deleted a letter
+# at a time and "Transparent" typed in its place. Each intermediate string is
+# its own <text>, laid out by the browser, so " System Design" moves over exactly as
+# it would in an editor, whatever font the viewer has.
+OLD, NEW, REST = "Opaque", "Transparent", " System Design"
+EDIT_AT = 2.2       # s: "Opaque System Design" waits, cursor blinking, until here
+DELETE_STEP = 0.22  # s per deleted letter
+EMPTY_PAUSE = 0.6   # s with the word gone, before typing starts
+TYPE_STEP = 0.16    # s per typed letter
+TAG_SIZE = 26
+# The cursor is a "|": about 0.26em wide with its stroke 0.09em in. It is pulled
+# back to sit against the last letter, then its width is taken back so the rest
+# stays where the text alone would put it.
+# While letters are being deleted or typed, the cursor gets a few px of its
+# own so the space after it still reads as a space. A line at rest (cursor
+# blinking) gets none, so the gap doesn't widen while the cursor is off; each
+# switch lands with a letter appearing or going, so nothing visibly jumps.
+CARET_ADVANCE, CARET_BEARING = 0.26, 0.09  # em
+CURSOR_ROOM = 3  # px
 
 
 def palette() -> str:
@@ -84,11 +104,43 @@ def header(d: dict) -> str:
         return (f'<image class="logo-{theme}" href="data:image/webp;base64,{b64}" '
                 f'x="20" y="26" width="148" height="148"/>')
 
-    words = TAGLINE.split(" ")
-    tspans = "".join(
-        f'<tspan class="w" style="animation-delay:{0.6 + 0.13 * i:.2f}s">{t(w)}{" " if i < len(words) - 1 else ""}</tspan>'
-        for i, w in enumerate(words))
-    after = 0.6 + 0.13 * len(words) + 0.2
+    # (prefix, shown from, shown until or None for the end, cursor blinks)
+    states, at = [(OLD, 0.4, EDIT_AT, True)], EDIT_AT
+    for n in range(len(OLD) - 1, 0, -1):
+        states.append((OLD[:n], at, at + DELETE_STEP, False))
+        at += DELETE_STEP
+    states.append(("", at, at + EMPTY_PAUSE, True))
+    at += EMPTY_PAUSE
+    for n in range(1, len(NEW)):
+        states.append((NEW[:n], at, at + TYPE_STEP, False))
+        at += TYPE_STEP
+    states.append((NEW, at, None, True))
+    total = at + 0.1  # every state shares one clock, so each hands off to the next on the same frame
+
+    css, texts = [], []
+    for i, (prefix, start, end, blinks) in enumerate(states):
+        s = start / total * 100
+        if i == 0:  # fades in, then steps out
+            css.append(f"@keyframes e{i}{{0%,{pct(s)}{{opacity:0;animation-timing-function:ease-out}}"
+                       f"{pct(s + 0.4 / total * 100)}{{opacity:1;animation-timing-function:step-end}}"
+                       f"{pct(end / total * 100)},100%{{opacity:0}}}}")
+        elif end is None:
+            css.append(f"@keyframes e{i}{{0%{{opacity:0}}{pct(s)},100%{{opacity:1}}}}")
+        else:
+            css.append(f"@keyframes e{i}{{0%{{opacity:0}}{pct(s)}{{opacity:1}}{pct(end / total * 100)},100%{{opacity:0}}}}")
+        blink = ""
+        if blinks:  # a cursor at rest blinks; the last one stops after four blinks
+            count = "4 forwards" if end is None else "infinite"
+            blink = f' style="animation:blink 1s step-end {start:.2f}s {count}"'
+        to_letter = 0.5 - CARET_BEARING * TAG_SIZE
+        cursor_back = -(to_letter + CARET_ADVANCE * TAG_SIZE) + (0 if blinks else CURSOR_ROOM)
+        texts.append(
+            f'<text class="ac st{" st-final" if end is None else ""}" style="animation-name:e{i}" '
+            f'x="196" y="136" font-size="{TAG_SIZE}" font-weight="600">{t(prefix)}'
+            f'<tspan class="caret" font-weight="300" dx="{to_letter:.1f}"{blink}>|</tspan>'
+            f'<tspan dx="{cursor_back:.1f}">{t(REST)}</tspan></text>')
+
+    css = "\n".join(css)
     style = f"""
 .logo-dark{{display:none}}
 @media (prefers-color-scheme:dark){{.logo-light{{display:none}}.logo-dark{{display:inline}}}}
@@ -96,14 +148,17 @@ def header(d: dict) -> str:
 @keyframes up{{from{{opacity:0;transform:translateY(12px)}}to{{opacity:1;transform:translateY(0)}}}}
 .logo{{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:logo 1.2s cubic-bezier(.2,.7,.2,1) forwards}}
 @keyframes logo{{from{{opacity:0;transform:scale(.8) rotate(-12deg)}}to{{opacity:1;transform:scale(1) rotate(0)}}}}
-.w{{fill-opacity:0;animation:w .45s ease-out forwards}}
-@keyframes w{{to{{fill-opacity:1}}}}
-@media (prefers-reduced-motion:reduce){{.up,.logo{{animation:none;opacity:1}}.w{{animation:none;fill-opacity:1}}}}"""
+.st{{opacity:0;animation-duration:{total:.2f}s;animation-timing-function:step-end;animation-fill-mode:forwards}}
+{css}
+@keyframes blink{{0%{{fill-opacity:1}}50%,100%{{fill-opacity:0}}}}
+@media (prefers-reduced-motion:reduce){{.up,.logo{{animation:none;opacity:1}}
+.st{{animation:none}}.st-final{{opacity:1}}.caret{{animation:none!important;fill-opacity:0}}}}"""
     body = f"""<g class="logo">{logo("light")}{logo("dark")}</g>
 <text class="fg up" x="194" y="90" font-size="50" font-weight="700" letter-spacing="-0.5" style="animation-delay:.15s">Jesse Glass</text>
-<text class="ac" x="196" y="134" font-size="24" font-weight="600">{tspans}</text>
-<text class="mu up" x="196" y="170" font-size="16" style="animation-delay:{after:.2f}s">{t(SUBLINE)}</text>"""
-    return svg(900, 200, f"Jesse Glass. {TAGLINE} {SUBLINE}.", style, body)
+{chr(10).join(texts)}
+<text class="mu up" x="196" y="172" font-size="16" style="animation-delay:.45s">{t(SUBLINE)}</text>"""
+    label = f"Jesse Glass. {OLD}{REST}, edited to read {NEW}{REST}. {SUBLINE}."
+    return svg(900, 200, label, style, body)
 
 
 # --- stats -------------------------------------------------------------------
