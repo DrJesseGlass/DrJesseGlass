@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build the profile README's graphics: assets/header.svg, stats.svg and work.svg.
+"""Build the profile README's graphics: assets/header.svg, stats.svg, work.svg
+and the link buttons (assets/button-*.svg).
 
     python3 scripts/build.py             # rebuild from data.json
     python3 scripts/build.py --refresh   # first update data.json from GitHub and
@@ -277,6 +278,62 @@ def work(d: dict) -> str:
     return svg(900, 300, label, css, body)
 
 
+# --- buttons -----------------------------------------------------------------
+
+LINKEDIN_BLUE = "#0a66c2"
+
+
+def text_width(s: str, size: float) -> float:
+    """Rough width of s in the system sans at weight 600. Buttons center their
+    text, so a misestimate only shifts the padding."""
+    def em(c: str) -> float:
+        if c in "ijlI.,:;'|!() tf":
+            return 0.3
+        if c == "r":
+            return 0.4
+        if c in "mwMW":
+            return 0.88
+        return 0.72 if c.isupper() else 0.58
+    return size * sum(em(c) for c in s)
+
+
+def button(icon: str, label: str, sub: str = "") -> str:
+    h, left, right, gap = 40, 42, 18, 6
+    inner = text_width(label, 14) + (gap + 0.93 * text_width(sub, 13) if sub else 0)
+    w = round(left + inner + right)
+    cx = left + (w - left - right) / 2
+    sub_span = (f'<tspan class="mu" font-size="13" font-weight="400" dx="{gap}">{t(sub)}</tspan>'
+                if sub else "")
+    body = (f'<rect class="card" x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="{(h - 1) / 2}"/>{icon}'
+            f'<text class="fg" x="{cx:.1f}" y="25" font-size="14" font-weight="600" text-anchor="middle">'
+            f'{t(label)}{sub_span}</text>')
+    style = (".logo-dark{display:none}"
+             "@media (prefers-color-scheme:dark){.logo-light{display:none}.logo-dark{display:inline}}")
+    return svg(w, h, f"{label} {sub}".strip(), style, body)
+
+
+def buttons(d: dict) -> dict[str, str]:
+    def logo(theme: str) -> str:
+        b64 = base64.b64encode((ROOT / f"assets/logo-{theme}-48.webp").read_bytes()).decode()
+        return (f'<image class="logo-{theme}" href="data:image/webp;base64,{b64}" '
+                f'x="12" y="9" width="22" height="22"/>')
+
+    merge = ('<g class="sk-pu" fill="none" stroke-width="1.7" stroke-linecap="round" transform="translate(15 12)">'
+             '<circle cx="3" cy="3" r="2.2"/><circle cx="3" cy="13" r="2.2"/><circle cx="13" cy="8" r="2.2"/>'
+             '<path d="M3 5.2v5.6M3 5.2c0 2.8 3 2.8 7.8 2.8"/></g>')
+    lanes = ('<rect class="ok" x="15" y="13" width="16" height="3.2" rx="1.6"/>'
+             '<rect class="wa" x="15" y="18.4" width="11" height="3.2" rx="1.6"/>'
+             '<rect class="bad" x="15" y="23.8" width="6" height="3.2" rx="1.6"/>')
+    linkedin = (f'<rect x="13" y="11" width="18" height="18" rx="4" fill="{LINKEDIN_BLUE}"/>'
+                '<text x="22" y="24.5" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">in</text>')
+    return {
+        "button-website": button(logo("light") + logo("dark"), "jesse.glass"),
+        "button-linkedin": button(linkedin, "LinkedIn"),
+        "button-candle": button(merge, "Candle", f'{d["merged_candle"]} PRs merged'),
+        "button-review": button(lanes, "Candle review order", "daily"),
+    }
+
+
 # --- data --------------------------------------------------------------------
 
 def search_count(query: str) -> int:
@@ -319,6 +376,8 @@ def make_logos(src: str) -> None:
     light = inv.convert("RGBA")
     light.putalpha(a)
     light.save(ROOT / "assets/logo-light.webp", quality=88, method=6)
+    for theme, logo in (("dark", im), ("light", light)):  # small ones for the buttons
+        logo.resize((48, 48), Image.LANCZOS).save(ROOT / f"assets/logo-{theme}-48.webp", quality=90, method=6)
 
 
 def main() -> None:
@@ -329,8 +388,9 @@ def main() -> None:
     if "--refresh" in args:
         refresh(d)
         DATA.write_text(json.dumps(d, indent=2) + "\n")
-    for name, build in (("header", header), ("stats", stats), ("work", work)):
-        (ROOT / "assets" / f"{name}.svg").write_text(build(d))
+    outputs = {"header": header(d), "stats": stats(d), "work": work(d), **buttons(d)}
+    for name, content in outputs.items():
+        (ROOT / "assets" / f"{name}.svg").write_text(content)
         print(f"wrote assets/{name}.svg")
 
 

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="119" height="40" viewBox="0 0 119 40" role="img" aria-label="LinkedIn">
+<style>
+text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fg{fill:#1f2328}.k-fg{fill:#1f2328;stroke:#1f2328}.sk-fg{stroke:#1f2328}.mu{fill:#59636e}.k-mu{fill:#59636e;stroke:#59636e}.sk-mu{stroke:#59636e}.ac{fill:#0969da}.k-ac{fill:#0969da;stroke:#0969da}.sk-ac{stroke:#0969da}.ok{fill:#1a7f37}.k-ok{fill:#1a7f37;stroke:#1a7f37}.sk-ok{stroke:#1a7f37}.wa{fill:#9a6700}.k-wa{fill:#9a6700;stroke:#9a6700}.sk-wa{stroke:#9a6700}.bad{fill:#cf222e}.k-bad{fill:#cf222e;stroke:#cf222e}.sk-bad{stroke:#cf222e}.pu{fill:#8250df}.k-pu{fill:#8250df;stroke:#8250df}.sk-pu{stroke:#8250df}.s-line{stroke:#d1d9e0}.card{fill:#f6f8fa;stroke:#d1d9e0}.term{fill:#ffffff;stroke:#d1d9e0}
+@media (prefers-color-scheme:dark){.fg{fill:#f0f6fc}.k-fg{fill:#f0f6fc;stroke:#f0f6fc}.sk-fg{stroke:#f0f6fc}.mu{fill:#9198a1}.k-mu{fill:#9198a1;stroke:#9198a1}.sk-mu{stroke:#9198a1}.ac{fill:#4493f8}.k-ac{fill:#4493f8;stroke:#4493f8}.sk-ac{stroke:#4493f8}.ok{fill:#3fb950}.k-ok{fill:#3fb950;stroke:#3fb950}.sk-ok{stroke:#3fb950}.wa{fill:#d29922}.k-wa{fill:#d29922;stroke:#d29922}.sk-wa{stroke:#d29922}.bad{fill:#f85149}.k-bad{fill:#f85149;stroke:#f85149}.sk-bad{stroke:#f85149}.pu{fill:#ab7df8}.k-pu{fill:#ab7df8;stroke:#ab7df8}.sk-pu{stroke:#ab7df8}.s-line{stroke:#3d444d}.card{fill:#151b23;stroke:#3d444d}.term{fill:#0d1117;stroke:#3d444d}}
+.logo-dark{display:none}@media (prefers-color-scheme:dark){.logo-light{display:none}.logo-dark{display:inline}}
+</style>
+<rect class="card" x="0.5" y="0.5" width="118" height="39" rx="19.5"/><rect x="13" y="11" width="18" height="18" rx="4" fill="#0a66c2"/><text x="22" y="24.5" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">in</text><text class="fg" x="71.5" y="25" font-size="14" font-weight="600" text-anchor="middle">LinkedIn</text>
+</svg>

@@ -1,16 +1,17 @@
 <a href="https://jesse.glass"><img src="assets/header.svg" width="100%" alt="Jesse Glass. Opaque systems made transparent. AI systems engineer (PhD), founder of Glass Digital LLC."></a>
 
 <p align="center">
-  <a href="https://jesse.glass"><img src="https://img.shields.io/badge/Website-jesse.glass-0969da?style=for-the-badge" alt="Website: jesse.glass"></a>
-  <a href="https://github.com/huggingface/candle/pulls?q=is%3Apr+author%3ADrJesseGlass"><img src="https://img.shields.io/github/issues-search?query=repo%3Ahuggingface%2Fcandle%20is%3Apr%20is%3Amerged%20author%3ADrJesseGlass&label=Candle%20PRs%20merged&logo=huggingface&color=ffd21e&style=for-the-badge" alt="My merged pull requests in Hugging Face Candle"></a>
-  <a href="https://drjesseglass.github.io/contribution-impact-ranking/"><img src="https://img.shields.io/badge/Candle-review_order-1a7f37?style=for-the-badge" alt="Candle's open pull requests in review order, updated daily"></a>
+  <a href="https://jesse.glass"><img src="assets/button-website.svg" alt="Website: jesse.glass"></a>
+  <a href="https://www.linkedin.com/in/jesse-glass-8a6096112/"><img src="assets/button-linkedin.svg" alt="LinkedIn"></a>
+  <a href="https://github.com/huggingface/candle/pulls?q=is%3Apr+author%3ADrJesseGlass"><img src="assets/button-candle.svg" alt="My merged pull requests in Hugging Face Candle"></a>
+  <a href="https://drjesseglass.github.io/contribution-impact-ranking/"><img src="assets/button-review.svg" alt="Candle's open pull requests in review order, updated daily"></a>
 </p>
 
 ### What I do
 
 - **I make machine learning faster in Rust.** I contribute to [Candle](https://github.com/huggingface/candle), Hugging Face's ML framework for Rust: faster text generation on GPUs, CPUs and in the browser, and fixes to the math underneath it.
 - **I help maintainers decide what to review next.** [contribution-impact-ranking](https://github.com/DrJesseGlass/contribution-impact-ranking) puts Candle's open pull requests [in review order](https://drjesseglass.github.io/contribution-impact-ranking/) every day, by risk, value and the time a review takes.
-- **I build software for clinical drug development** through Glass Digital LLC, on public trial-registry and payment data.
+- **I build software for clinical drug development** through Glass Digital LLC.
 - **I study what works in schools and government:** which reading curricula raise results once easier tests and family income are accounted for, and where public money goes.
 - **I prove the claims that matter.** My research and product models carry proofs checked in Lean.
 
@@ -24,7 +25,7 @@
 
 | Area | What I'm working on |
 |---|---|
-| **[Clinical Drug Development](https://jesse.glass/areas/drug-development)** | Research on public trial-registry and payment data, and the products built on it |
+| **[Clinical Drug Development](https://jesse.glass/areas/drug-development)** | Research on how drugs move through clinical trials, and the products it leads to |
 | **[Open Source Coordination](https://jesse.glass/areas/open-source)** | Ranking open pull requests by reach, value and risk, so maintainers review what matters first |
 | **[Education Policy](https://jesse.glass/areas/education-policy)** | Assessing reading curricula, with state results anchored to NAEP and adjusted for affluence |
 | **[ML Engineering](https://jesse.glass/areas/ml-engineering)** | Candle performance and numerics: KV cache, CPU and WebAssembly inference, exact loss functions |
@@ -88,4 +89,4 @@ Also merged: Candle [#3228](https://github.com/huggingface/candle/pull/3228), [#
 
 ### Get in touch
 
-For open-source performance work, clinical trial data, or education research, open an issue on any of my public repositories, or reach me through [jesse.glass](https://jesse.glass).
+For open-source performance work, clinical research software, or education research, message me on [LinkedIn](https://www.linkedin.com/in/jesse-glass-8a6096112/), or open an issue on any of my public repositories.
