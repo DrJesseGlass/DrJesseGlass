@@ -58,6 +58,9 @@ EDIT_AT = 2.2       # s: "Opaque System Design" waits, cursor blinking, until he
 DELETE_STEP = 0.22  # s per deleted letter
 EMPTY_PAUSE = 0.6   # s with the word gone, before typing starts
 TYPE_STEP = 0.16    # s per typed letter
+HOLD = 6.5          # s the finished line stays before the edit replays. It loops so
+                    # that a viewer who looks late, or whose browser reuses an image
+                    # that already finished, still sees it.
 TAG_SIZE = 26
 # The cursor is a "|": about 0.26em wide with its stroke 0.09em in. It is pulled
 # back to sit against the last letter, then its width is taken back so the rest
@@ -104,40 +107,52 @@ def header(d: dict) -> str:
         return (f'<image class="logo-{theme}" href="data:image/webp;base64,{b64}" '
                 f'x="20" y="26" width="148" height="148"/>')
 
-    # (prefix, shown from, shown until or None for the end, cursor blinks)
-    states, at = [(OLD, 0.4, EDIT_AT, True)], EDIT_AT
+    # One loop of the edit: (prefix, shown from, shown until, cursor blinks until or
+    # None for a solid cursor while letters are going or coming).
+    states, at = [(OLD, 0.4, EDIT_AT, EDIT_AT)], EDIT_AT
     for n in range(len(OLD) - 1, 0, -1):
-        states.append((OLD[:n], at, at + DELETE_STEP, False))
+        states.append((OLD[:n], at, at + DELETE_STEP, None))
         at += DELETE_STEP
-    states.append(("", at, at + EMPTY_PAUSE, True))
+    states.append(("", at, at + EMPTY_PAUSE, at + EMPTY_PAUSE))
     at += EMPTY_PAUSE
     for n in range(1, len(NEW)):
-        states.append((NEW[:n], at, at + TYPE_STEP, False))
+        states.append((NEW[:n], at, at + TYPE_STEP, None))
         at += TYPE_STEP
-    states.append((NEW, at, None, True))
-    total = at + 0.1  # every state shares one clock, so each hands off to the next on the same frame
+    states.append((NEW, at, at + HOLD, at + 4))  # four blinks, then the line rests
+    total = at + HOLD + 0.8  # fade out, then a beat of blank before the loop starts over
+    # Every line and every cursor runs on this one clock, so each hands off to
+    # the next on the same frame, loop after loop.
+
+    def p(sec: float) -> str:
+        return pct(sec / total * 100)
 
     css, texts = [], []
-    for i, (prefix, start, end, blinks) in enumerate(states):
-        s = start / total * 100
-        if i == 0:  # fades in, then steps out
-            css.append(f"@keyframes e{i}{{0%,{pct(s)}{{opacity:0;animation-timing-function:ease-out}}"
-                       f"{pct(s + 0.4 / total * 100)}{{opacity:1;animation-timing-function:step-end}}"
-                       f"{pct(end / total * 100)},100%{{opacity:0}}}}")
-        elif end is None:
-            css.append(f"@keyframes e{i}{{0%{{opacity:0}}{pct(s)},100%{{opacity:1}}}}")
+    last = len(states) - 1
+    for i, (prefix, start, end, blink_until) in enumerate(states):
+        if i == 0:  # fades in
+            show = (f"0%,{p(start)}{{opacity:0;animation-timing-function:ease-out}}"
+                    f"{p(start + 0.4)}{{opacity:1;animation-timing-function:step-end}}")
         else:
-            css.append(f"@keyframes e{i}{{0%{{opacity:0}}{pct(s)}{{opacity:1}}{pct(end / total * 100)},100%{{opacity:0}}}}")
-        blink = ""
-        if blinks:  # a cursor at rest blinks; the last one stops after four blinks
-            count = "4 forwards" if end is None else "infinite"
-            blink = f' style="animation:blink 1s step-end {start:.2f}s {count}"'
+            show = f"0%{{opacity:0}}{p(start)}{{opacity:1}}"
+        if i == last:  # fades out
+            hide = f"{p(end)}{{opacity:1;animation-timing-function:ease-in}}{p(end + 0.4)},100%{{opacity:0}}"
+        else:
+            hide = f"{p(end)},100%{{opacity:0}}"
+        css.append(f"@keyframes e{i}{{{show}{hide}}}")
+        cursor = 'class="caret"'
+        if blink_until is not None:  # a cursor at rest blinks, half a second on, half off
+            frames, sec, on = [], start, True
+            while sec < blink_until - 1e-6:
+                frames.append(f"{p(sec)}{{fill-opacity:{int(on)}}}")
+                sec, on = sec + 0.5, not on
+            css.append(f"@keyframes c{i}{{0%{{fill-opacity:1}}{''.join(frames)}{p(blink_until)},100%{{fill-opacity:0}}}}")
+            cursor = f'class="caret blink" style="animation-name:c{i}"'
         to_letter = 0.5 - CARET_BEARING * TAG_SIZE
-        cursor_back = -(to_letter + CARET_ADVANCE * TAG_SIZE) + (0 if blinks else CURSOR_ROOM)
+        cursor_back = -(to_letter + CARET_ADVANCE * TAG_SIZE) + (0 if blink_until else CURSOR_ROOM)
         texts.append(
-            f'<text class="ac st{" st-final" if end is None else ""}" style="animation-name:e{i}" '
+            f'<text class="ac st{" st-final" if i == last else ""}" style="animation-name:e{i}" '
             f'x="196" y="136" font-size="{TAG_SIZE}" font-weight="600">{t(prefix)}'
-            f'<tspan class="caret" font-weight="300" dx="{to_letter:.1f}"{blink}>|</tspan>'
+            f'<tspan {cursor} font-weight="300" dx="{to_letter:.1f}">|</tspan>'
             f'<tspan dx="{cursor_back:.1f}">{t(REST)}</tspan></text>')
 
     css = "\n".join(css)
@@ -148,11 +163,11 @@ def header(d: dict) -> str:
 @keyframes up{{from{{opacity:0;transform:translateY(12px)}}to{{opacity:1;transform:translateY(0)}}}}
 .logo{{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:logo 1.2s cubic-bezier(.2,.7,.2,1) forwards}}
 @keyframes logo{{from{{opacity:0;transform:scale(.8) rotate(-12deg)}}to{{opacity:1;transform:scale(1) rotate(0)}}}}
-.st{{opacity:0;animation-duration:{total:.2f}s;animation-timing-function:step-end;animation-fill-mode:forwards}}
+.st,.blink{{animation-duration:{total:.2f}s;animation-timing-function:step-end;animation-iteration-count:infinite}}
+.st{{opacity:0}}
 {css}
-@keyframes blink{{0%{{fill-opacity:1}}50%,100%{{fill-opacity:0}}}}
 @media (prefers-reduced-motion:reduce){{.up,.logo{{animation:none;opacity:1}}
-.st{{animation:none}}.st-final{{opacity:1}}.caret{{animation:none!important;fill-opacity:0}}}}"""
+.st{{animation:none!important}}.st-final{{opacity:1}}.caret{{animation:none!important;fill-opacity:0}}}}"""
     body = f"""<g class="logo">{logo("light")}{logo("dark")}</g>
 <text class="fg up" x="194" y="90" font-size="50" font-weight="700" letter-spacing="-0.5" style="animation-delay:.15s">Jesse Glass</text>
 {chr(10).join(texts)}
