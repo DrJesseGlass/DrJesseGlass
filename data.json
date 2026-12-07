@@ -1,0 +1,15 @@
+{
+  "merged_upstream": 12,
+  "merged_candle": 9,
+  "review": {
+    "prs": 504,
+    "fast": 106,
+    "standard": 354,
+    "careful": 44
+  },
+  "lean": {
+    "trial-enrollment-model": 63,
+    "gaussian-classification": 204,
+    "ssvm-duality": 113
+  }
+}
