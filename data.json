@@ -2,10 +2,10 @@
   "merged_upstream": 12,
   "merged_candle": 9,
   "review": {
-    "prs": 508,
-    "fast": 107,
-    "standard": 356,
-    "careful": 45
+    "prs": 541,
+    "fast": 114,
+    "standard": 381,
+    "careful": 46
   },
   "lean": {
     "trial-enrollment-model": 63,

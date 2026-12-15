@@ -4,13 +4,13 @@
   <a href="https://jesse.glass"><img src="assets/button-website.svg" alt="Website: jesse.glass"></a>
   <a href="https://www.linkedin.com/in/jesse-glass-8a6096112/"><img src="assets/button-linkedin.svg" alt="LinkedIn"></a>
   <a href="https://github.com/huggingface/candle/pulls?q=is%3Apr+author%3ADrJesseGlass"><img src="assets/button-candle.svg" alt="My merged pull requests in Hugging Face Candle"></a>
-  <a href="https://drjesseglass.github.io/contribution-impact-ranking/"><img src="assets/button-review.svg" alt="Candle's open pull requests in review order, updated daily"></a>
+  <a href="https://schnelling-point.github.io/contribution-impact-ranking/huggingface-candle/"><img src="assets/button-review.svg" alt="Candle's open pull requests in review order, updated daily"></a>
 </p>
 
 ### What I do
 
 - **I make machine learning faster in Rust.** I contribute to [Candle](https://github.com/huggingface/candle), Hugging Face's ML framework for Rust: faster text generation on GPUs, CPUs and in the browser, and fixes to the math underneath it.
-- **I help maintainers decide what to review next.** [contribution-impact-ranking](https://github.com/DrJesseGlass/contribution-impact-ranking) puts Candle's open pull requests [in review order](https://drjesseglass.github.io/contribution-impact-ranking/) every day, by risk, value and the time a review takes.
+- **I help maintainers decide what to review next.** [contribution-impact-ranking](https://github.com/schnelling-point/contribution-impact-ranking) puts Candle's open pull requests [in review order](https://schnelling-point.github.io/contribution-impact-ranking/huggingface-candle/) every day, by risk, value and the time a review takes.
 - **I build software for clinical drug development** through Glass Digital LLC.
 - **I study what works in schools and government:** which reading curricula raise results once easier tests and family income are accounted for, and where public money goes.
 - **I prove the claims that matter.** My research and product models carry proofs checked in Lean.

@@ -27,7 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data.json"
-REPORT = "https://drjesseglass.github.io/contribution-impact-ranking/"
+REPORT = "https://schnelling-point.github.io/contribution-impact-ranking/huggingface-candle/"
 
 SANS = '-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif'
 MONO = 'ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace'
